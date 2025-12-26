@@ -269,6 +269,33 @@ class GitHubAuditor:
                 self.repos_scanned += 1
                 progress.advance(task)
 
+    def export_to_markdown(self):
+        """Exports the full report to a Markdown file."""
+        filename = f"reporte_{self.username}.md"
+        with open(filename, "w", encoding="utf-8") as f:
+            f.write(f"# GitHub Skill Auditor Report: {self.username}\n\n")
+            f.write(f"**Stats:** {self.repos_scanned} Repositories Scanned | {self.files_found} Dependency Files Found\n\n")
+            f.write("## Detected Technology Stack\n\n")
+            
+            if not self.skills_found:
+                f.write("> No significant dependencies found.\n")
+                return
+
+            f.write("| Category | Libraries / Tools Used |\n")
+            f.write("| --- | --- |\n")
+            
+            sorted_cats = sorted(self.skills_found.keys())
+            if "Uncategorized / Libraries" in sorted_cats:
+                sorted_cats.remove("Uncategorized / Libraries")
+                sorted_cats.append("Uncategorized / Libraries")
+
+            for category in sorted_cats:
+                skills = ", ".join(sorted(self.skills_found[category]))
+                # No truncation for the file output
+                f.write(f"| {category} | {skills} |\n")
+        
+        console.print(f"\n[bold green]Reporte completo exportado a: {filename}[/bold green]")
+
     def display_report(self):
         """Generates the final Rich report."""
         console.print(Panel(f"[bold gold1]GitHub Skill Auditor Report: {self.username}[/bold gold1]"))
@@ -314,6 +341,7 @@ def main():
     auditor = GitHubAuditor(username, token)
     auditor.audit()
     auditor.display_report()
+    auditor.export_to_markdown()
 
 if __name__ == "__main__":
     main()
